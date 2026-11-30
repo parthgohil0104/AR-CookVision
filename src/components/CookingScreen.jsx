@@ -9,11 +9,10 @@ import './CookingScreen.css'
 /**
  * CookingScreen — Interactive AR Cooking Interface
  *
- * Phase 1: AR Foundation
  * Activates real-time MindAR camera tracking, Three.js 3D scene,
- * holographic test cube, target reticle, and orientation feedback.
+ * recipe-synchronized AR guidance, and orientation feedback.
  */
-function CookingScreen({ onBack, onError }) {
+function CookingScreen({ recipe, onBack, onError }) {
   const [showHelp, setShowHelp] = useState(false)
   const [showTools, setShowTools] = useState(false)
   const [showDiagnostics, setShowDiagnostics] = useState(false)
@@ -40,6 +39,7 @@ function CookingScreen({ onBack, onError }) {
     containerRef: viewportRef,
     onError,
     autoStart: true,
+    recipe,
   })
 
   const [isHandCvEnabled, setIsHandCvEnabled] = useState(true)
@@ -65,31 +65,33 @@ function CookingScreen({ onBack, onError }) {
     })
   }, [setCvDebugVisible])
 
-  const recipeEngine = useRecipe()
+  const recipeEngine = useRecipe(recipe)
 
-  // Phase 5: Automatic Stir-Motion Detection for Recipe Step 5
-  const isStep5Active =
-    recipeEngine.currentStepNumber === 5 && !recipeEngine.isCompleted
+  // Generalized stir step detection — find step by ID, not hardcoded number
+  const stirStepIndex = recipeEngine.steps.findIndex(s => s.id === 'stir')
+  const stirStepNumber = stirStepIndex >= 0 ? stirStepIndex + 1 : -1
+  const isStirStepActive =
+    recipeEngine.currentStepNumber === stirStepNumber && !recipeEngine.isCompleted
 
   const { stirState } = useStirDetection({
-    isActive: isStep5Active,
+    isActive: isStirStepActive,
     enabled: isHandCvEnabled,
     addHandResultListener,
     onStirComplete: () => {
-      // Automatically complete Step 5 and advance to Step 6
+      // Automatically complete the stir step and advance
       if (
         isHandCvEnabled &&
-        recipeEngine.currentStepNumber === 5 &&
+        recipeEngine.currentStepNumber === stirStepNumber &&
         !recipeEngine.isCompleted
       ) {
-        recipeEngine.completeStep(5)
+        recipeEngine.completeStep(stirStepNumber)
         recipeEngine.nextStep()
       }
     },
     autoAdvanceDelayMs: 1500,
   })
 
-  // Phase 3: Synchronize Recipe Engine state with 3D AR spatial guidance layer
+  // Synchronize Recipe Engine state with 3D AR spatial guidance layer
   useEffect(() => {
     if (updateRecipeGuidance) {
       updateRecipeGuidance({
@@ -102,6 +104,7 @@ function CookingScreen({ onBack, onError }) {
     recipeEngine.currentStepNumber,
     recipeEngine.isCompleted,
     recipeEngine.timer,
+    trackingState,
     updateRecipeGuidance,
   ])
 
@@ -266,14 +269,14 @@ function CookingScreen({ onBack, onError }) {
           </div>
         )}
 
-        {/* Phase 4: MediaPipe HandLandmarker 2D Debug Overlay Canvas */}
+        {/* MediaPipe HandLandmarker 2D Debug Overlay Canvas */}
         <canvas
           ref={cvCanvasRef}
           className={`cooking-screen__cv-canvas ${cvDebugVisible ? 'visible' : 'hidden'}`}
           id="cv-debug-canvas"
         />
 
-        {/* Phase 4: CV Real-Time Hand Detection & Inference Status Badge */}
+        {/* CV Real-Time Hand Detection & Inference Status Badge */}
         {cvDebugVisible && (
           <div className="cooking-screen__cv-badge glass fade-in" id="cv-status-badge">
             <div className="cv-badge__status-line">
@@ -310,7 +313,7 @@ function CookingScreen({ onBack, onError }) {
               <span className="cv-badge__metric">
                 <strong>{cvStatus.inferenceTimeMs}</strong> ms
               </span>
-              {isStep5Active && (
+              {isStirStepActive && (
                 <>
                   <span className="cv-badge__sep">•</span>
                   <span className="cv-badge__metric" id="cv-stir-metric">
@@ -449,30 +452,26 @@ function CookingScreen({ onBack, onError }) {
               <span className="diag-value">{diagnostics.videoWidth} × {diagnostics.videoHeight}</span>
             </div>
             <div className="diag-row">
-              <span className="diag-label">Video Layer:</span>
-              <span className="diag-value">{diagnostics.videoZIndex} (Layer 1)</span>
+              <span className="diag-label">Camera Feed:</span>
+              <span className="diag-value">{diagnostics.videoExists ? 'Active' : 'Missing'}</span>
             </div>
             <div className="diag-row">
-              <span className="diag-label">Canvas Layer:</span>
-              <span className="diag-value">{diagnostics.canvasZIndex} (Layer 2)</span>
-            </div>
-            <div className="diag-row">
-              <span className="diag-label">MindAR State:</span>
+              <span className="diag-label">AR Engine:</span>
               <span className="diag-value">{diagnostics.trackingState} ({fps} FPS)</span>
             </div>
             <div className="diag-row">
               <span className="diag-label">AR Guidance:</span>
               <span className="diag-value">
                 {diagnostics.isGuidanceCompleted
-                  ? 'Completed (Celebration)'
-                  : `Step ${diagnostics.activeGuidanceStep || recipeEngine.currentStepNumber} / 7`}
+                  ? 'Completed'
+                  : `Step ${diagnostics.activeGuidanceStep || recipeEngine.currentStepNumber} / ${recipeEngine.totalSteps}`}
               </span>
             </div>
             <div className="diag-row diag-section-title">
-              <span className="diag-label">Hand CV Tracking (Phase 4)</span>
+              <span className="diag-label">Hand Tracking</span>
             </div>
             <div className="diag-row">
-              <span className="diag-label">CV Engine:</span>
+              <span className="diag-label">Tracker Status:</span>
               <span className={`diag-value ${cvStatus.status === 'error' ? 'diag-warn' : 'diag-ok'}`}>
                 {cvStatus.status.toUpperCase()}
               </span>
@@ -484,28 +483,24 @@ function CookingScreen({ onBack, onError }) {
               </span>
             </div>
             <div className="diag-row">
-              <span className="diag-label">CV Timing:</span>
+              <span className="diag-label">Detection Speed:</span>
               <span className="diag-value">
                 {cvStatus.inferenceTimeMs} ms (~{cvStatus.fps} FPS)
               </span>
             </div>
-            <div className="diag-row">
-              <span className="diag-label">Model Asset:</span>
-              <span className="diag-value">/models/hand_landmarker.task</span>
-            </div>
             {cvStatus.errorMessage && (
               <div className="diag-row">
-                <span className="diag-label">CV Error:</span>
+                <span className="diag-label">Tracking Error:</span>
                 <span className="diag-value diag-warn">{cvStatus.errorMessage}</span>
               </div>
             )}
             <div className="diag-row diag-section-title">
-              <span className="diag-label">Stir Detection (Phase 5)</span>
+              <span className="diag-label">Stir Detection</span>
             </div>
             <div className="diag-row">
-              <span className="diag-label">Step 5 Active:</span>
-              <span className={`diag-value ${isStep5Active ? 'diag-ok' : ''}`}>
-                {isStep5Active ? 'ACTIVE' : 'STANDBY'}
+              <span className="diag-label">Stir Step:</span>
+              <span className={`diag-value ${isStirStepActive ? 'diag-ok' : ''}`}>
+                {isStirStepActive ? 'ACTIVE' : 'STANDBY'}
               </span>
             </div>
             <div className="diag-row">
@@ -527,7 +522,7 @@ function CookingScreen({ onBack, onError }) {
               </span>
             </div>
             <div className="diag-row">
-              <span className="diag-label">Buffered Samples:</span>
+              <span className="diag-label">Motion Samples:</span>
               <span className="diag-value">
                 {stirState.sampleCount}
               </span>
@@ -557,7 +552,7 @@ function CookingScreen({ onBack, onError }) {
       {showTools && (
         <div className="cooking-screen__tools-drawer glass fade-in" id="ar-tools-drawer">
           <div className="tools-drawer__header">
-            <span className="tools-drawer__title">3D Anchor Inspector</span>
+            <span className="tools-drawer__title">AR View Controls</span>
             <button
               type="button"
               className="tools-drawer__close"
@@ -582,7 +577,7 @@ function CookingScreen({ onBack, onError }) {
                 className={`tools-chip ${visualMode === 'cube' ? 'active' : ''}`}
                 onClick={() => setVisualMode('cube')}
               >
-                Cube
+                Anchor Cube
               </button>
               <button
                 type="button"
@@ -596,7 +591,7 @@ function CookingScreen({ onBack, onError }) {
                 className={`tools-chip ${visualMode === 'wireframe' ? 'active' : ''}`}
                 onClick={() => setVisualMode('wireframe')}
               >
-                Wireframe
+                Axes View
               </button>
             </div>
           </div>
@@ -641,7 +636,7 @@ function CookingScreen({ onBack, onError }) {
         </div>
       )}
 
-      {/* Bottom HUD Panel — Phase 2 Recipe Engine & Phase 5 Stir Detection */}
+      {/* Bottom HUD Panel */}
       <div className={`cooking-screen__hud-bottom slide-up ${recipeEngine.isCompleted ? 'is-completed' : ''}`}>
         <RecipeHUD
           recipeEngine={recipeEngine}
@@ -666,14 +661,14 @@ function CookingScreen({ onBack, onError }) {
                 alt="AR Marker Reference"
                 className="help-marker-img"
               />
-              <span className="help-marker-caption">Target Marker (public/targets/marker.png)</span>
+              <span className="help-marker-caption">AR Tracking Marker</span>
             </div>
 
             <ul className="cooking-screen__help-list">
               <li>Place the printed marker on a flat, dry surface beside the stove.</li>
               <li>Maintain a safe distance of 30 cm from open flames or oil splashes.</li>
               <li>Hold your phone 30–60 cm away with good kitchen lighting.</li>
-              <li>Once detected, a glowing 3D test anchor appears directly over the marker.</li>
+              <li>Once detected, guided 3D AR cooking cues appear directly over the marker.</li>
             </ul>
 
             <button

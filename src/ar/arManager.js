@@ -20,6 +20,7 @@ export class ARManager {
     this.isRotating = true
     this.colorTheme = 'kitchen-orange'
     this.recipeGuidanceActive = true
+    this.recipe = null
     this.guidanceManager = null
     this.lastRecipeState = null
 
@@ -63,6 +64,7 @@ export class ARManager {
   async start({
     container,
     imageTargetSrc = '/targets/targets.mind',
+    recipe = null,
     onStateChange,
     onError,
     onFpsUpdate,
@@ -73,6 +75,7 @@ export class ARManager {
     }
 
     this.container = container
+    this.recipe = recipe
     this.onStateChange = onStateChange
     this.onError = onError
     this.onFpsUpdate = onFpsUpdate
@@ -229,11 +232,11 @@ export class ARManager {
   }
 
   /**
-   * Set up 3D Anchor Visuals (Phase 3 Spatial Guidance & Phase 1 Test Cube)
+   * Set up 3D Anchor Visuals (Spatial Recipe Guidance & Inspection Cube)
    */
   setupAnchorVisuals(parentGroup) {
-    // 1. Phase 3 3D Spatial Recipe Guidance System
-    this.guidanceManager = new GuidanceManager()
+    // 1. 3D Spatial Recipe Guidance System
+    this.guidanceManager = new GuidanceManager(this.recipe)
     this.guidanceManager.setTrackingActive(false)
     parentGroup.add(this.guidanceManager.rootGroup)
 
@@ -840,7 +843,7 @@ export class ARManager {
       this.renderer.domElement.remove()
     }
 
-    // Dispose GuidanceManager (all 7 step groups and celebration group)
+    // Dispose GuidanceManager (all step groups and celebration group)
     if (this.guidanceManager) {
       this.guidanceManager.dispose()
       this.guidanceManager = null

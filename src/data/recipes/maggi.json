@@ -1,0 +1,142 @@
+{
+  "id": "masala-maggi",
+  "title": "Masala Maggi",
+  "subtitle": "Classic Indian instant noodles with bold spices",
+  "description": "India's favourite quick comfort meal — Maggi instant noodles cooked with the signature Masala tastemaker for a spicy, satisfying bowl in under 10 minutes.",
+  "servings": 1,
+  "prepTime": "1 min",
+  "cookTime": "8 min",
+  "totalTime": "9 min",
+  "difficulty": "Easy",
+  "nutrition": {
+    "calories": "420 kcal",
+    "protein": "9g",
+    "fat": "15g",
+    "carbs": "60g"
+  },
+  "ingredients": [
+    {
+      "id": "noodle-cake",
+      "name": "Maggi noodle cake",
+      "amount": "1",
+      "unit": "packet",
+      "notes": "Standard 70g single-serve pack"
+    },
+    {
+      "id": "tastemaker",
+      "name": "Maggi Masala tastemaker",
+      "amount": "1",
+      "unit": "sachet",
+      "notes": "Included in the packet"
+    },
+    {
+      "id": "water",
+      "name": "Water",
+      "amount": "1.5",
+      "unit": "cups",
+      "notes": "Approximately 350 ml"
+    },
+    {
+      "id": "oil",
+      "name": "Cooking oil or butter",
+      "amount": "1",
+      "unit": "tsp",
+      "notes": "Optional, for richer flavour"
+    },
+    {
+      "id": "vegetables",
+      "name": "Chopped vegetables",
+      "amount": "2",
+      "unit": "tbsp",
+      "notes": "Peas, carrots, or onion (optional)"
+    }
+  ],
+  "equipment": [
+    "Small saucepan or kadhai",
+    "Spatula or fork",
+    "Measuring cup",
+    "Serving bowl"
+  ],
+  "steps": [
+    {
+      "stepNumber": 1,
+      "id": "position-pan",
+      "title": "Position pan",
+      "instruction": "Place your saucepan or kadhai flat and centered on the stovetop burner over medium-high heat.",
+      "tip": "A wider pan lets you spread the noodles for even cooking and faster water absorption.",
+      "timerSeconds": null,
+      "requiredAction": "Place pan on burner",
+      "icon": "🍳"
+    },
+    {
+      "stepNumber": 2,
+      "id": "add-water",
+      "title": "Add water",
+      "instruction": "Pour 1.5 cups (350 ml) of water into the pan.",
+      "tip": "Use slightly less water for drier, stickier Maggi; more water for a soupy consistency.",
+      "timerSeconds": null,
+      "requiredAction": "Pour water into pan",
+      "icon": "💧"
+    },
+    {
+      "stepNumber": 3,
+      "id": "boil-water",
+      "title": "Boil water",
+      "instruction": "Bring the water to a full rolling boil over high heat. You should see large, vigorous bubbles.",
+      "tip": "Adding noodles to boiling water ensures they cook evenly and don't turn mushy.",
+      "timerSeconds": 180,
+      "requiredAction": "Wait for rolling boil",
+      "icon": "🔥"
+    },
+    {
+      "stepNumber": 4,
+      "id": "add-noodles",
+      "title": "Add noodles",
+      "instruction": "Break the Maggi noodle cake in half and gently add both pieces into the boiling water.",
+      "tip": "Breaking the cake helps noodles separate faster and cook more uniformly.",
+      "timerSeconds": null,
+      "requiredAction": "Add noodle cake to water",
+      "icon": "🍜"
+    },
+    {
+      "stepNumber": 5,
+      "id": "add-seasoning",
+      "title": "Add seasoning",
+      "instruction": "Tear open the Masala tastemaker sachet and sprinkle evenly over the noodles and water.",
+      "tip": "Adding the masala while the noodles are loosening lets the spices infuse deeply.",
+      "timerSeconds": null,
+      "requiredAction": "Add tastemaker sachet",
+      "icon": "🌶️"
+    },
+    {
+      "stepNumber": 6,
+      "id": "stir",
+      "title": "Stir",
+      "instruction": "Using a fork or spatula, gently stir and separate the noodle strands in circular motions. Ensure masala is mixed evenly throughout.",
+      "tip": "Gentle circular stirring prevents noodles from clumping and distributes the spice coating.",
+      "timerSeconds": 45,
+      "requiredAction": "Stir noodles in circles",
+      "icon": "🥄"
+    },
+    {
+      "stepNumber": 7,
+      "id": "cook",
+      "title": "Cook",
+      "instruction": "Reduce heat to medium-low and let the noodles simmer until most of the water is absorbed and the noodles are soft.",
+      "tip": "Stir occasionally. Remove from heat while a little liquid remains — it will absorb on the plate.",
+      "timerSeconds": 120,
+      "requiredAction": "Simmer until water absorbed",
+      "icon": "🔥"
+    },
+    {
+      "stepNumber": 8,
+      "id": "serve",
+      "title": "Serve",
+      "instruction": "Transfer the hot Masala Maggi into a serving bowl. Squeeze a few drops of lemon on top if desired.",
+      "tip": "Serve immediately — Maggi is best enjoyed steaming hot. Garnish with coriander leaves for extra freshness.",
+      "timerSeconds": null,
+      "requiredAction": "Transfer to serving bowl",
+      "icon": "🍽️"
+    }
+  ]
+}

@@ -31,7 +31,7 @@ export function formatTime(seconds) {
 export function useRecipe(initialRecipe = defaultRecipe) {
   const [state, dispatch] = useReducer(
     recipeReducer,
-    initialRecipe,
+    initialRecipe || defaultRecipe,
     createInitialRecipeState
   )
 
