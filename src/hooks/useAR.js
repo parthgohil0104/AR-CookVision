@@ -7,11 +7,11 @@ import { ARManager } from '../ar/arManager'
  * Custom React hook managing AR lifecycle, tracking state,
  * and 3D visual controls for AR-CookVision.
  */
-export function useAR({ containerRef, onError, autoStart = true }) {
+export function useAR({ containerRef, onError, autoStart = true, recipe = null }) {
   const [trackingState, setTrackingState] = useState('idle')
   const [errorMessage, setErrorMessage] = useState('')
   const [fps, setFps] = useState(0)
-  const [visualMode, setVisualModeState] = useState('cube')
+  const [visualMode, setVisualModeState] = useState('recipe-guide')
   const [colorTheme, setColorThemeState] = useState('kitchen-orange')
   const [isRotating, setIsRotatingState] = useState(true)
   const [diagnostics, setDiagnostics] = useState({
@@ -76,6 +76,7 @@ export function useAR({ containerRef, onError, autoStart = true }) {
     const p = manager.start({
       container: containerRef.current,
       imageTargetSrc: '/targets/targets.mind',
+      recipe,
       onStateChange: (state) => {
         if (isMountedRef.current) {
           setTrackingState(state)
@@ -105,7 +106,7 @@ export function useAR({ containerRef, onError, autoStart = true }) {
         startPromiseRef.current = null
       }
     }
-  }, [containerRef])
+  }, [containerRef, recipe])
 
   const forcePlayVideo = useCallback(() => {
     if (arManagerRef.current) {

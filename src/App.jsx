@@ -8,16 +8,17 @@ import './App.css'
 /**
  * App – Root component for AR-CookVision
  *
- * Phase 0: Visual shell only.
  * Screens: start → loading → cooking | error
  */
 function App() {
   // 'start' | 'loading' | 'cooking' | 'error'
   const [screen, setScreen] = useState('start')
   const [errorMessage, setErrorMessage] = useState('')
+  const [selectedRecipe, setSelectedRecipe] = useState(null)
 
   // Transition immediately to preserve user gesture context for iOS Safari getUserMedia & autoplay!
-  const handleStartCooking = useCallback(() => {
+  const handleStartCooking = useCallback((recipe) => {
+    setSelectedRecipe(recipe)
     setScreen('cooking')
   }, [])
 
@@ -44,7 +45,12 @@ function App() {
         <LoadingScreen />
       )}
       {screen === 'cooking' && (
-        <CookingScreen onBack={handleBack} onError={handleError} />
+        <CookingScreen
+          key={selectedRecipe?.id || 'default'}
+          recipe={selectedRecipe}
+          onBack={handleBack}
+          onError={handleError}
+        />
       )}
       {screen === 'error' && (
         <ErrorScreen message={errorMessage} onRetry={handleRetry} />

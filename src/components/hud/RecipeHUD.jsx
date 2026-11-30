@@ -4,7 +4,7 @@ import './RecipeHUD.css'
 /**
  * RecipeHUD Component
  *
- * Displays the interactive 7-step cooking interface:
+ * Displays the interactive step-by-step cooking interface:
  * - Step number & progress bar
  * - Step title, action tag, and instruction
  * - Chef tip callout
@@ -13,22 +13,33 @@ import './RecipeHUD.css'
  * - Full recipe completion overlay
  */
 /**
- * Concise culinary safety guidelines mapped per recipe step.
+ * Concise culinary safety guidelines mapped by step ID.
  */
-function getStepSafetyTip(stepNumber) {
-  switch (stepNumber) {
-    case 1:
+function getStepSafetyTip(step, recipe) {
+  switch (step?.id) {
+    case 'position-pan':
       return 'Keep printed AR marker safely away from stove burners and direct heat.'
-    case 2:
+    case 'add-oil':
       return 'Never leave heating oil unattended. Turn pan handle inward away from foot traffic.'
-    case 4:
+    case 'add-water':
+      return 'Pour water carefully into the pan to avoid hot steam or splashes.'
+    case 'boil-water':
+      return 'Keep face and hands clear of rising steam as water reaches a rolling boil.'
+    case 'add-eggs':
+      return 'Keep pan handle turned inward and control heat to prevent splattering.'
+    case 'add-noodles':
+      return 'Lower noodle cake gently into boiling water to avoid hot water splashes.'
+    case 'add-salt':
+    case 'add-seasoning':
       return 'Handle seasoning and cookware carefully with dry hands or heat-safe tools.'
-    case 5:
+    case 'stir':
       return 'Keep fingers clear of pan edges. Manual controls (Mark Done / Next) are always available.'
-    case 6:
-      return 'Maintain low, controlled heat. AR is an assistant — monitor food visually.'
-    case 7:
-      return 'Use an insulated spatula. Fresh eggs and cookware retain residual heat.'
+    case 'cook':
+      return 'Maintain controlled heat. AR is an assistant — monitor food visually.'
+    case 'serve':
+      return recipe?.id === 'masala-maggi'
+        ? 'Use a dry cloth or handle grip. Boiling noodles and broth retain intense heat.'
+        : 'Use an insulated spatula. Fresh eggs and cookware retain residual heat.'
     default:
       return 'AR guidance assists technique — always prioritize real-world kitchen safety.'
   }
@@ -44,6 +55,7 @@ export function RecipeHUD({
   onHome,
 }) {
   const {
+    recipe,
     steps,
     totalSteps,
     currentStepIndex,
@@ -67,6 +79,14 @@ export function RecipeHUD({
     goToStep,
   } = recipeEngine
 
+  const dishShortName =
+    recipe?.shortTitle ||
+    (recipe?.title ? recipe.title.split(' ').pop() : null) ||
+    (steps?.[2]?.id === 'add-eggs' ? 'Omelette' : 'Recipe')
+
+  const recipeBadgeIcon =
+    steps?.find((s) => s.id === 'add-noodles')?.icon || '🍳'
+
   const [isExpanded, setIsExpanded] = useState(false)
   const toggleExpanded = useCallback(() => {
     setIsExpanded((prev) => !prev)
@@ -86,7 +106,7 @@ export function RecipeHUD({
       <div className={`recipe-hud__progress-container ${isExpanded ? 'is-expanded' : 'is-collapsed'}`}>
         <div className="recipe-hud__progress-info">
           <span className="recipe-hud__step-count">
-            Step {currentStepNumber} of {totalSteps}
+            {recipe?.title ? `${recipe.title} · ` : ''}Step {currentStepNumber} of {totalSteps}
           </span>
           <span className="recipe-hud__progress-pct">{progress}% Completed</span>
         </div>
@@ -98,7 +118,7 @@ export function RecipeHUD({
           />
         </div>
 
-        {/* 7-Step Step Tracker Pills */}
+        {/* Step Tracker Pills */}
         <div className="recipe-hud__step-pills" id="step-pills">
           {steps.map((step, idx) => {
             const stepNum = idx + 1
@@ -199,15 +219,15 @@ export function RecipeHUD({
             </div>
           )}
 
-          {/* Phase 6: Concise Culinary Safety Notice */}
+          {/* Concise Culinary Safety Notice */}
           <div className="recipe-hud__safety-notice" id="recipe-safety-notice">
             <span className="safety-notice__icon">🛡️</span>
             <span className="safety-notice__text">
-              <strong>Safety Note:</strong> {getStepSafetyTip(currentStepNumber)}
+              <strong>Safety Note:</strong> {getStepSafetyTip(currentStep, recipe)}
             </span>
           </div>
 
-          {/* Phase 6: AR Tracking Loss Safety Indicator */}
+          {/* AR Tracking Loss Safety Indicator */}
           {trackingState === 'searching' && (
             <div className="recipe-hud__tracking-alert" id="tracking-loss-alert">
               <span className="tracking-alert__icon">🎯⚠️</span>
@@ -218,8 +238,8 @@ export function RecipeHUD({
           )}
         </div>
 
-        {/* Phase 5: Automatic Stir-Motion Detection Module (Step 5 only) */}
-        {currentStepNumber === 5 && (
+        {/* Automatic Stir-Motion Detection Module */}
+        {currentStep?.id === 'stir' && (
           <div
             className={`recipe-hud__stir-module glass ${
               stirState?.isComplete ? 'is-complete' : ''
@@ -233,7 +253,7 @@ export function RecipeHUD({
                     stirState?.isComplete ? 'complete' : ''
                   }`}
                 />
-                <span className="stir-module__title">STIR THE EGGS</span>
+                <span className="stir-module__title">STIR IN CIRCLES</span>
               </div>
               <div className="stir-module__mode-tag">
                 <span className="mode-tag__icon">{cvEnabled ? '🤖' : '🖐️'}</span>
@@ -293,7 +313,7 @@ export function RecipeHUD({
               </div>
             )}
 
-            {/* Phase 6: Manual fallback hint */}
+            {/* Manual fallback hint */}
             <div className="stir-module__fallback-hint" id="stir-fallback-hint">
               <span>💡 Manual fallback: Tap <strong>Mark Done</strong> or <strong>Next Step</strong> at any time.</span>
             </div>
@@ -405,7 +425,7 @@ export function RecipeHUD({
           onClick={nextStep}
           aria-label={isLastStep ? 'Complete recipe' : 'Next step'}
         >
-          <span>{isLastStep ? 'Finish Omelette 🎉' : 'Next Step'}</span>
+          <span>{isLastStep ? `Finish ${dishShortName} 🎉` : 'Next Step'}</span>
           <svg viewBox="0 0 24 24" fill="none" width="18" height="18" stroke="currentColor" strokeWidth="2.5">
             <polyline points="9 18 15 12 9 6" />
           </svg>
@@ -417,25 +437,27 @@ export function RecipeHUD({
         <div className="recipe-completion-overlay fade-in" id="recipe-completed-modal">
           <div className="recipe-completion-card glass gradient-border">
             <div className="recipe-completion__hero">
-              <span className="recipe-completion__badge">🍳 BON APPÉTIT</span>
+              <span className="recipe-completion__badge">{recipeBadgeIcon} BON APPÉTIT</span>
               <h2 className="recipe-completion__title">Recipe Complete!</h2>
               <p className="recipe-completion__desc">
-                Congratulations! You’ve successfully prepared a delicate, golden French omelette following all 7 guided culinary steps.
+                {recipe?.title
+                  ? `Congratulations! You’ve successfully prepared ${recipe.title} following all ${totalSteps} guided culinary steps.`
+                  : `Congratulations! You’ve successfully completed all ${totalSteps} guided culinary steps.`}
               </p>
             </div>
 
             <div className="recipe-completion__summary">
               <div className="summary-item">
                 <span className="summary-item__label">Steps Finished</span>
-                <span className="summary-item__val">7 / 7 (100%)</span>
+                <span className="summary-item__val">{totalSteps} / {totalSteps} (100%)</span>
               </div>
               <div className="summary-item">
                 <span className="summary-item__label">Estimated Time</span>
-                <span className="summary-item__val">~7 mins</span>
+                <span className="summary-item__val">{recipe?.totalTime ? `~${recipe.totalTime}` : '~7 mins'}</span>
               </div>
               <div className="summary-item">
                 <span className="summary-item__label">Status</span>
-                <span className="summary-item__val val-ready">Plated & Ready</span>
+                <span className="summary-item__val val-ready">Ready to Serve</span>
               </div>
             </div>
 
