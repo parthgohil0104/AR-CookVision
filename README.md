@@ -1,24 +1,19 @@
 # AR-CookVision
 
-## Project Overview
+**Live Production App:** https://ar-cookvision.vercel.app
 
-AR-CookVision is a smartphone-based, browser-based Augmented Reality Smart Cooking Assistant designed for real kitchens. It provides real-time AR cooking guidance overlaid on your actual cooking environment using a printed image-target marker for spatial tracking.
+## Overview
 
-## Objective
+AR-CookVision is a mobile-first, browser-based Augmented Reality Smart Cooking Assistant designed for real kitchens. Using a printed image-target marker for spatial anchoring, it overlays step-synchronized 3D AR cooking guidance onto the live smartphone camera feed and pairs it with on-device hand tracking for automated stir-motion recognition.
 
-Guide users through cooking recipes step-by-step using augmented reality overlays visible through their smartphone camera, with computer vision features for detecting cooking actions like stirring.
+## Features
 
-## Current Phase
-
-**Phase 7 — Testing, Deployment & Final Validation**
-
-AR-CookVision has reached Phase 7 with complete AR guidance and CV stir recognition:
-- **Phase 0 & 1**: MindAR spatial tracking, Three.js 3D scene, and target marker pipeline
-- **Phase 2**: Recipe State Machine, 7-step French Omelette guidance, timers, and progress tracking
-- **Phase 3**: 3D spatial AR guidance manager with tailored visual cues for all 7 cooking steps
-- **Phase 4**: MediaPipe HandLandmarker computer vision foundation sharing the MindAR camera feed
-- **Phase 5**: Real-time stir motion detection with PCA circularity analysis and Step 5 auto-completion
-- **Phase 7**: Comprehensive regression tests (79 passing tests), static asset validation, deployment readiness, and iPhone Safari testing documentation
+- **Multi-Recipe Selection Homepage**: Mobile-first landing screen featuring recipe cards for **Classic French Omelette** (7 steps, ~7 min) and **Masala Maggi** (8 steps, ~9 min) with immediate user-gesture camera activation.
+- **Image-Target AR Tracking**: Real-time WebRTC camera feed and marker tracking powered by MindAR and Three.js, with scanning reticle, anchor lock feedback, and automatic tracking loss/recovery handling.
+- **3D Spatial Cooking Guidance**: Recipe-synchronized 3D AR cues anchored to the stove area, including pan alignment guides, pouring indicators, seasoning cues, animated circular stir arrows, live countdown timer billboards, serving transfer guides, and completion visuals.
+- **Interactive Recipe Engine & Collapsible HUD**: Step-by-step state machine (`recipeReducer`) with progress tracking, step pills, interactive countdown timers, step-specific culinary safety tips, and a full completion summary overlay.
+- **On-Device Hand Tracking & Stir Detection**: MediaPipe `HandLandmarker` shares the MindAR video stream (no duplicate camera stream) and drives real-time PCA-based circular stir detection on stir steps, with instant manual fallback (`Mark Done` / `Next Step`) always available.
+- **Camera Recovery & Resource Lifecycle**: Clean teardown of MediaStream tracks, Three.js geometries/materials, WebGL context, and CV resources when returning home or restarting, plus camera diagnostics and recovery controls.
 
 ## Technology Stack
 
@@ -28,8 +23,9 @@ AR-CookVision has reached Phase 7 with complete AR guidance and CV stir recognit
 | [Vite](https://vite.dev/) | Build tool & HTTPS dev server (v8.3) |
 | [Three.js](https://threejs.org/) | 3D rendering for AR cooking overlays (r186) |
 | [MindAR](https://hiukim.github.io/mind-ar-js-doc/) | Image-target AR tracking (v1.2.5) |
-| [MediaPipe Tasks Vision](https://developers.google.com/mediapipe) | Hand landmark tracking & CV (v1.0.1) |
+| [MediaPipe Tasks Vision](https://developers.google.com/mediapipe) | On-device hand landmark tracking & CV (v1.0.1) |
 | [Oxlint](https://oxc.rs/) | Fast JavaScript linter |
+| [Vercel](https://vercel.com/) | Production static hosting & edge CDN |
 
 ## Project Structure
 
@@ -40,47 +36,56 @@ ar-cookvision/
 │   │   ├── marker.png
 │   │   ├── marker-print.png
 │   │   └── targets.mind
-│   ├── models/           # MediaPipe task models (hand_landmarker.task)
+│   ├── models/           # MediaPipe task model (hand_landmarker.task)
 │   ├── wasm/             # MediaPipe WebAssembly runtime binaries & loaders
 │   ├── icons.svg         # SVG icon symbol sprites
-│   ├── camera-test.html  # Standalone camera diagnostic tool
+│   ├── camera-test.html  # Standalone camera check tool
 │   └── compile.html      # Browser-based target compiler
 ├── src/
-│   ├── ar/               # AR tracking & 3D spatial guidance (guidanceManager.js, arManager.js)
-│   ├── cv/               # Computer vision & stir detection (stirDetector.js, handLandmarkerManager.js)
+│   ├── ar/               # AR tracking & 3D spatial guidance (arManager.js, guidanceManager.js)
+│   ├── cv/               # Computer vision & stir detection (handLandmarkerManager.js, stirDetector.js)
 │   ├── engine/           # Recipe state machine & reducer (recipeReducer.js)
-│   ├── data/recipes/     # Recipe JSON definitions (omelette.json)
-│   ├── components/       # Screens and HUD overlays (CookingScreen, RecipeHUD, StartScreen)
+│   ├── data/recipes/     # Recipe JSON definitions (omelette.json, maggi.json)
+│   ├── components/       # Screens & HUD overlays (StartScreen, CookingScreen, RecipeHUD, LoadingScreen, ErrorScreen)
 │   ├── hooks/            # Custom React hooks (useAR, useRecipe, useHandTracking, useStirDetection)
-│   ├── App.jsx           # Application root
+│   ├── App.jsx           # Application root & recipe selection routing
 │   ├── index.css         # Design tokens & glassmorphism styling
 │   └── main.jsx          # Vite React entry point
-├── tests/                # Automated regression test suites (79 tests)
+├── tests/                # Automated test suites (136 tests across 34 suites)
 │   ├── cv-foundation.test.js
 │   ├── deployment-assets.test.js
 │   ├── guidance-manager.test.js
+│   ├── phase6-robustness.test.js
+│   ├── phase8-ui-visibility.test.js
+│   ├── phase9-completion-lifecycle.test.js
+│   ├── phase10-multi-recipe.test.js
 │   ├── recipe-engine.test.js
 │   ├── recipe-regression.test.js
 │   ├── stir-detector.test.js
 │   └── stir-regression.test.js
-├── scripts/              # CDP integration scripts and MindAR target compiler
-├── docs/                 # Phase reports and placement guides
+├── scripts/              # Integration scripts & MindAR target compiler
+├── docs/                 # Marker placement guide & project documentation
 ├── index.html            # HTML entry point with mobile viewport configuration
+├── vercel.json           # Vercel SPA routing & static asset cache headers
 ├── vite.config.js        # Vite configuration with HTTPS & BasicSSL
 └── package.json
 ```
+
+## Supported Recipes
+
+1. **Classic French Omelette** (`src/data/recipes/omelette.json`) — 7 steps covering pan placement, heating oil/butter (30s timer), pouring whisked eggs, seasoning, CV-assisted circular stirring (45s timer), low-heat setting (60s timer), and plating.
+2. **Masala Maggi** (`src/data/recipes/maggi.json`) — 8 steps covering pan placement, pouring water, boiling water (180s timer), adding noodle cake, adding masala tastemaker, CV-assisted circular stirring (45s timer), simmering (120s timer), and serving.
 
 ## Local Development & Testing
 
 ### Prerequisites
 
-- Node.js >= 18 (Tested on Node.js v24)
+- Node.js >= 18
 - npm
 
 ### Installation
 
 ```bash
-# Standard install (use --ignore-scripts if native canvas build tools are not installed on Windows)
 npm install --ignore-scripts
 ```
 
@@ -90,21 +95,21 @@ npm install --ignore-scripts
 npm run dev
 ```
 
-The dev server starts with HTTPS enabled at `https://localhost:5173/` and binds to `0.0.0.0` for local network device access.
+The dev server starts with HTTPS enabled at `https://localhost:5173/` and binds to `0.0.0.0` for local network mobile device access.
 
-### Testing & Validation Commands
+### Validation Commands
 
 ```bash
-# Run all 79 automated regression tests (Node.js test runner)
+# Run all 136 automated tests across 34 suites (Node.js test runner)
 npm test
 
-# Run Oxlint code quality checks
+# Run Oxlint checks
 npm run lint
 
-# Build production bundle for deployment
+# Build production bundle
 npm run build
 
-# Validate entire project in one step (lint + test + build)
+# Run full validation (lint + tests + production build)
 npm run validate
 
 # Preview local production build
@@ -113,54 +118,21 @@ npm run preview
 
 ## Mobile & iPhone Safari Testing Guide
 
-### Why HTTPS is Required
-The WebRTC camera API (`navigator.mediaDevices.getUserMedia()`) is restricted to **Secure Contexts**. Mobile browsers (iOS Safari, Android Chrome) will reject camera access when loaded over plain HTTP from a local network IP (e.g. `http://192.168.x.x:5173`).
+WebRTC camera access (`navigator.mediaDevices.getUserMedia()`) requires a **Secure Context (HTTPS)**.
+- For production mobile use, open https://ar-cookvision.vercel.app.
+- For local Wi-Fi testing against `npm run dev`, open the HTTPS Network URL (`https://<local-ip>:5173/`) in Safari, accept the local dev certificate prompt, allow camera access, and point the camera at the printed AR marker (`public/targets/marker-print.png`).
 
-### Step-by-Step iPhone Safari Setup
-1. **Connect to Same Network**: Ensure your iPhone and development machine are connected to the same Wi-Fi network.
-2. **Start Dev Server**: Run `npm run dev`. Note the Network URL printed in terminal (e.g., `https://192.168.1.50:5173/`).
-3. **Open URL in Safari**: Navigate to the HTTPS Network URL on your iPhone.
-4. **Bypass Self-Signed Certificate Warning**:
-   - Safari displays *"This Connection Is Not Private"*.
-   - Tap **Show Details** at the bottom.
-   - Tap **visit this website** and confirm with passcode if prompted.
-5. **Grant Camera Permission**:
-   - When prompted with *"ar-cookvision Would Like to Access the Camera"*, tap **Allow**.
-   - If accidentally denied, tap the `aA` icon in the Safari address bar > **Website Settings** > **Camera** > **Allow**.
-6. **Position AR Marker**: Place the printed marker flat on a heat-safe kitchen surface. The camera HUD will transition from `Scanning` to `Tracking` once the target is recognized.
+## Deployment
 
-## Production Deployment
+Production is deployed on **Vercel** from the `main` branch using `vercel.json`:
+- Builds with `vite build` into `dist/`
+- Rewrites routes to `/index.html` for SPA support
+- Sets cache headers for `/targets/*`, `/models/*`, and `/wasm/*` assets
 
-### Recommended Static Hosting Providers
-- **Cloudflare Pages**: Global edge network with HTTP/2 and large static asset streaming (recommended).
-- **Vercel**: Edge network with automatic deployment. Add `vercel.json` for SPA routing.
-- **Netlify**: Static CDN. Add `_redirects` (`/* /index.html 200`) for single-page routing.
-
-### Key Deployment Considerations
-1. **MIME Types**: Ensure your host serves:
-   - `.wasm` as `application/wasm`
-   - `.task` and `.mind` as `application/octet-stream`
-   - `.svg` as `image/svg+xml`
-2. **Static Asset Caching**: Set immutable caching headers (`Cache-Control: public, max-age=31536000, immutable`) for `/wasm/*`, `/models/*`, `/targets/*`, and `/assets/*`.
-3. **Large File Transfers**: Initial download includes ~22.8 MB of WASM and model files; verify your host does not enforce aggressive bandwidth or payload timeouts.
-
-## Safety & Best Practices
+## Safety
 
 ⚠️ **Keep your phone, hands, and printed AR marker safely away from open flames, burner coils, and hot oil splashes.**
 See [docs/marker-placement-guide.md](docs/marker-placement-guide.md) for marker placement guidelines.
-
-## Phase History
-
-| Phase | Description | Status |
-|---|---|---|
-| Phase 0 | Project Setup, HTTPS & Basic AR Marker | ✅ Completed |
-| Phase 1 | AR Foundation — MindAR tracking, Three.js scene, test cube | ✅ Completed |
-| Phase 2 | Recipe Engine — 7-step state machine, HUD, timers | ✅ Completed |
-| Phase 3 | AR Cooking Guidance — 3D overlays, pan rings, timers | ✅ Completed |
-| Phase 4 | Computer Vision — MediaPipe HandLandmarker foundation | ✅ Completed |
-| Phase 5 | Stir Detection — PCA circularity analysis & auto-advance | ✅ Completed |
-| Phase 6 | Robustness & Safety — Bug fixes & resilience | Reviewed separately |
-| Phase 7 | Testing, Deployment & Final Validation — 79 tests, asset checks, deployment docs | ✅ Completed |
 
 ## License
 
